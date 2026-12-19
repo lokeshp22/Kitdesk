@@ -34,11 +34,26 @@ test("equipment lifecycle", async (t) => {
     for (const due of [day(-1), "2099-02-30", "bad"])
       await checkout(due).expect(400);
   });
+  await t.test(
+    "UTC midnight moves the earliest allowed due date",
+    async (t) => {
+      const now = t.mock.method(Date, "now", () =>
+        Date.parse("2032-02-29T23:59:59.999Z"),
+      );
+      const { body } = await checkout("2032-02-29").expect(200);
+      await post("/A-1/return", { id: body.loan.id }).expect(200);
+      now.mock.mockImplementation(() => Date.parse("2032-03-01T00:00:00Z"));
+      await checkout("2032-02-29").expect(400);
+      assert.equal((await items.findOne({ _id: "A-1" })).loan, null);
+    },
+  );
   await t.test("concurrent checkout and stale returns", async () => {
     const results = await Promise.all([checkout(), checkout()]);
     assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
     const { loan } = await items.findOne({ _id: "A-1" });
     assert.equal(loan.borrower, "Ray");
+    await post("/A-1/return", {}).expect(400, { error: "Loan ID required." });
+    assert.deepEqual((await items.findOne({ _id: "A-1" })).loan, loan);
     const giveBack = () => post("/A-1/return", { id: loan.id });
     await giveBack().expect(200);
     assert.equal((await items.findOne()).loan, null);

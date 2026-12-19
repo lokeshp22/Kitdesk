@@ -28,20 +28,22 @@ try {
   await dialog.waitFor({ state: "hidden" });
   const search = () => page.getByLabel("Search inventory").fill(tag);
   await search();
-  await click("Check out");
+  const row = page.locator(".row").filter({ hasText: tag });
+  await click("Check out", row);
   await page.getByLabel("Borrower").fill("Test user");
   await page.getByLabel("Due date (UTC)").fill("2099-01-01");
   await click("Check out", dialog);
   await dialog.waitFor({ state: "hidden" });
-  await page.getByText("Test user").waitFor();
+  await row.getByText("Test user").waitFor();
   await page.reload();
   await search();
-  await click("Return");
+  await row.getByText("Test user").waitFor();
+  await click("Return", row);
   await click("Return item", dialog);
   await dialog.waitFor({ state: "hidden" });
   await search();
-  await page.getByText("Available", { exact: true }).last().waitFor();
-  await page.getByRole("button", { name: "Check out", exact: true }).waitFor();
+  await row.getByText("Available", { exact: true }).waitFor();
+  await row.getByRole("button", { name: "Check out", exact: true }).waitFor();
   console.log("Browser flow passed");
 } finally {
   await browser.close();

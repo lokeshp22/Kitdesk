@@ -58,4 +58,15 @@ Designed for one trusted local desk. There is no authentication, loan history, r
 
 ## AI development experience
 
-Codex assisted with implementation, debugging and test execution. The browser test initially searched before the add dialog closed. Waiting for the dialog to close made the workflow pass. Code0 usage has not yet been verified. The [review worksheet](docs/code0.md) lists outstanding activities separately from completed work.
+Codex assisted with implementation, debugging, test execution and documentation. One early browser test searched while the add dialog was closing. Waiting for the dialog to close fixed that timing issue.
+
+The Code0 VS Code extension (CodeZero Chat with OpenRouter) reviewed four testing questions in one session. The prompt described the design and existing coverage. The resulting suggestions were adapted to the actual routes and verified by running the tests.
+
+| Development activity | Code0 suggestion | Verification and outcome |
+| --- | --- | --- |
+| Concurrent checkout | Race two borrowers for one asset | One 200 and one 409. The stored borrower and loan match the winning response. |
+| UTC date validation | Exercise yesterday, today and tomorrow | A simulated leap-day clock confirmed today and tomorrow work. Yesterday and the expired date after midnight fail. |
+| Request size handling | Check HTTP 413 and unchanged data | A 9,000-character field triggered 413. MongoDB documents matched the pre-request snapshot. |
+| Inventory search | Verify a unique result after return | Chrome found exactly one matching row by borrower after reload and by asset tag after return. |
+
+See the [Code0 review notes](docs/code0.md) for the adaptations, test files and reproduction steps.

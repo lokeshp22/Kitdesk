@@ -10,7 +10,7 @@ const client = new MongoClient(
   temporary?.getUri() ||
     process.env.MONGODB_URI ||
     "mongodb://127.0.0.1:27017/kitdesk",
-  { serverSelectionTimeoutMS: 5000 },
+  { serverSelectionTimeoutMS: 5000, writeConcern: { j: true } },
 );
 try {
   await client.connect();

@@ -4,7 +4,7 @@ Kitdesk helps a small studio lend cameras, microphones and computers without los
 
 ![Inventory with sample equipment and loan dates](docs/inventory.png)
 
-[Mobile screenshot](docs/mobile.png) · [Implementation walkthrough](docs/walkthrough.md)
+[Watch the Chrome walkthrough](docs/kitdesk.webm) · [Mobile screenshot](docs/mobile.png) · [Implementation walkthrough](docs/walkthrough.md)
 
 ## Run the demo
 
@@ -57,6 +57,10 @@ React renders the inventory and form dialogs. Vite bundles the client. Express o
 Creation returns 201. Reads and loan changes return 200. Errors have an error field. Invalid input returns 400, missing assets 404, duplicate tags or changed loans 409, oversized JSON 413 and unexpected server errors 500.
 
 ## Verification
+
+GitHub Actions runs formatting, API tests, inventory tests and the Chrome workflow on pushes and pull requests. The browser command builds the application first.
+
+A local restart check used a dedicated WiredTiger database and the regular server entry point. After checkout, both processes restarted and the original loan ID and borrower were still present. After return, a second restart confirmed the loan was cleared. The application requests journaled writes before reporting success.
 
 - `npm test` uses Node's test runner, Supertest and a temporary real MongoDB instance. It checks malformed requests, duplicate tags, date validation, missing assets, competing checkouts and stale returns. It reads stored documents to verify writes.
 - With Chrome installed, run `npm run browser`. It builds the frontend and runs Playwright against an isolated server on a free port with temporary MongoDB data. The test covers mobile layout, registration, search, checkout, reload and return. Set CAPTURE=1 to refresh screenshots.

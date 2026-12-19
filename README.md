@@ -4,7 +4,7 @@ Kitdesk helps a small studio lend cameras, microphones and computers without los
 
 ![Inventory with sample equipment and loan dates](docs/inventory.png)
 
-[Watch the Chrome walkthrough](docs/kitdesk.webm) · [Mobile screenshot](docs/mobile.png) · [Implementation walkthrough](docs/walkthrough.md)
+[Download the 25-second demonstration video](https://raw.githubusercontent.com/lokeshp22/Kitdesk/main/docs/kitdesk.webm) · [Mobile screenshot](docs/mobile.png) · [Implementation walkthrough](docs/walkthrough.md)
 
 ## Run the demo
 

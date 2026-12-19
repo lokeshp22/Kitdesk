@@ -20,4 +20,4 @@ Code0 recommended checking the exact visible result count and tag after return. 
 
 ## Reproduce
 
-Run npm test for the six API cases in [test/api.js](../test/api.js). Start npm run demo and run npm run browser in a second terminal for [test/browser.js](../test/browser.js). Chrome must be installed. Use the demo because the browser test adds a camera.
+Run npm test for the six API cases in [test/api.js](../test/api.js). Run npm run browser for [test/browser.js](../test/browser.js). Chrome must be installed. The test starts its own server and disposable database.

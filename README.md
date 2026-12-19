@@ -35,6 +35,16 @@ The server listens on loopback. Set PORT to change port 3000. Rebuild after fron
 
 ## Design
 
+| Module | Responsibility |
+| --- | --- |
+| src/App.jsx and src/components | Manage inventory state and render status cards, rows and forms |
+| src/api.js | Send JSON requests and translate HTTP errors |
+| src/inventory.js | Derive counts and filtered rows from one inventory snapshot |
+| shared/inventory.js | Define categories, field limits, tag syntax and UTC date rules |
+| server/app.js and server/items.js | Configure Express, handle errors and perform atomic loan updates |
+| server/start.js and server/demo.js | Connect to MongoDB and supply optional sample data |
+
+
 React renders the inventory and form dialogs. Vite bundles the client. Express on Node.js serves the bundle and JSON endpoints from one origin. The official MongoDB driver stores one document per asset in the items collection.
 
 | Method | Path | Purpose |
@@ -49,7 +59,8 @@ Creation returns 201. Reads and loan changes return 200. Errors have an error fi
 ## Verification
 
 - `npm test` uses Node's test runner, Supertest and a temporary real MongoDB instance. It checks malformed requests, duplicate tags, date validation, missing assets, competing checkouts and stale returns. It reads stored documents to verify writes.
-- With a fresh demo running on port 3000 and Google Chrome installed, run `npm run browser` in a second terminal. Playwright checks mobile width, registration, search, checkout, reload and return. It leaves a test camera in the demo. Restart the demo to reset it. Set CAPTURE=1 to refresh screenshots during the test.
+- With Chrome installed, run `npm run browser`. It builds the frontend and runs Playwright against an isolated server on a free port with temporary MongoDB data. The test covers mobile layout, registration, search, checkout, reload and return. Set CAPTURE=1 to refresh screenshots.
+- Run `npm run format:check` to check formatting. The inventory tests in `npm test` also verify overdue counts and search behavior.
 - `npm audit` checks the locked dependency tree.
 
 ## Scope and limitations

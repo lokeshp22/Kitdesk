@@ -140,19 +140,19 @@ i svg {
   width: 21px;
   height: 21px;
 }
-.tone0 {
+.all {
   --bg: #e8edf4;
   --ink: #385471;
 }
-.tone1 {
+.available {
   --bg: #dff6ee;
   --ink: #06715b;
 }
-.tone2 {
+.checkedOut {
   --bg: #e7efff;
   --ink: #335db8;
 }
-.tone3 {
+.overdue {
   --bg: #ffebe6;
   --ink: #b93a21;
 }

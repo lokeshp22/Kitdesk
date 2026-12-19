@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import request from "supertest";
 import { MongoClient } from "mongodb";
 import { MongoMemoryServer } from "mongodb-memory-server-core";
-import { createApp, day } from "../server/app.js";
+import { utcDay as day } from "../shared/inventory.js";
+import { createApp } from "../server/app.js";
 test("equipment lifecycle", async (t) => {
   const server = await MongoMemoryServer.create({
     binary: { version: "7.0.24" },

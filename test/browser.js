@@ -1,12 +1,27 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "chrome" });
+import { MongoMemoryServer } from "mongodb-memory-server-core";
+import { MongoClient } from "mongodb";
+import { once } from "node:events";
+import { createApp } from "../server/app.js";
+import { demoItems } from "../server/demo.js";
+
+const database = await MongoMemoryServer.create({
+  binary: { version: "7.0.24" },
+});
+const client = new MongoClient(database.getUri());
+let server, browser;
 try {
+  const items = client.db().collection("items");
+  await items.insertMany(demoItems());
+  server = createApp(items).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage({
     viewport: { width: 1360, height: 960 },
   });
   page.setDefaultTimeout(5000);
-  await page.goto("http://127.0.0.1:3000");
+  await page.goto("http://127.0.0.1:" + server.address().port);
   await page.getByText("KD-008", { exact: false }).waitFor();
   if (process.env.CAPTURE)
     await page.screenshot({ path: "docs/inventory.png", fullPage: true });
@@ -52,5 +67,8 @@ try {
   await row.getByRole("button", { name: "Check out", exact: true }).waitFor();
   console.log("Browser flow passed");
 } finally {
-  await browser.close();
+  await browser?.close();
+  server?.close();
+  await client.close();
+  await database.stop();
 }

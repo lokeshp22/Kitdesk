@@ -1,6 +1,6 @@
 import { MongoClient } from "mongodb";
-import { randomUUID } from "node:crypto";
-import { createApp, day } from "./app.js";
+import { demoItems } from "./demo.js";
+import { createApp } from "./app.js";
 let temporary;
 if (process.argv.includes("--demo")) {
   const { MongoMemoryServer } = await import("mongodb-memory-server-core");
@@ -15,26 +15,7 @@ const client = new MongoClient(
 try {
   await client.connect();
   const items = client.db().collection("items");
-  if (temporary)
-    await items.insertMany(
-      [
-        ["Sony Alpha A7 IV", "Camera", "Maya Patel", 2],
-        ["RØDE Wireless GO II", "Audio"],
-        ["MacBook Pro 14″", "Computer", "Alex Chen", -2],
-        ["Manfrotto Tripod", "Accessory"],
-        ["Canon EOS R6", "Camera"],
-        ["Zoom H6 Recorder", "Audio", "Sam Rivera", 4],
-        ["USB-C Dock", "Accessory"],
-        ["Dell XPS 13", "Computer"],
-      ].map(([name, category, borrower, offset], i) => ({
-        _id: "KD-00" + (i + 1),
-        name,
-        category,
-        loan: borrower
-          ? { borrower, due: day(offset), id: randomUUID() }
-          : null,
-      })),
-    );
+  if (temporary) await items.insertMany(demoItems());
   const port = Number(process.env.PORT || 3000);
   const server = createApp(items).listen(port, "127.0.0.1", () =>
     console.log("Kitdesk http://127.0.0.1:" + port),

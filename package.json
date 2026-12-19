@@ -1,13 +1,14 @@
 {
   "name": "kitdesk",
   "version": "1.0.0",
-  "description": "",
+  "description": "Local equipment inventory and lending desk",
   "scripts": {
-    "test": "node --test test/api.js",
+    "test": "node --test test/api.js test/inventory.js",
     "build": "vite build",
     "start": "node server/start.js",
     "demo": "npm run build && node server/start.js --demo",
-    "browser": "node test/browser.js"
+    "browser": "npm run build && node test/browser.js",
+    "format:check": "prettier --check src server shared test index.html"
   },
   "dependencies": {
     "express": "^5.3.0",

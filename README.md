@@ -1,0 +1,61 @@
+# Kitdesk
+
+Kitdesk helps a small studio lend cameras, microphones and computers without losing track of who has each item. A desk operator registers equipment, checks it out to a borrower and confirms its return.
+
+![Inventory with sample equipment and loan dates](docs/inventory.png)
+
+[Mobile screenshot](docs/mobile.png) · [Implementation walkthrough](docs/walkthrough.md)
+
+## Run the demo
+
+Install Node.js 22 and npm. From the repository root run
+
+```sh
+npm ci
+npm run demo
+```
+
+Open [Kitdesk](http://127.0.0.1:3000). The first launch downloads a MongoDB 7.0.24 binary on supported systems (about 600 MB on Windows). Allow time for extraction. Demo mode starts an isolated MongoDB process, inserts eight fictional records and discards changes when stopped. Use Ctrl+C to stop it.
+
+1. Choose **Overdue** to find the late laptop. Click **Return** and confirm. Both the overdue and checked-out counts decrease.
+2. Choose **Add item**, enter a name and a unique tag such as KD-009, then select a category.
+3. Search for the tag, choose **Check out**, enter a borrower and choose today or a later date.
+4. Reload and search by borrower. The loan remains until returned or the demo stops.
+
+## Keep data between runs
+
+Start a local MongoDB server or set the MONGODB_URI environment variable to a MongoDB connection string including a database name. The default is mongodb://127.0.0.1:27017/kitdesk. Keep credentials out of source control. No seed data is inserted in this mode.
+
+```sh
+npm run build
+npm start
+```
+
+The server listens on loopback. Set PORT to change port 3000. Rebuild after frontend changes. If startup fails, check the database address, access permissions and port availability.
+
+## Design
+
+React renders the inventory and form dialogs. Vite bundles the client. Express on Node.js serves the bundle and JSON endpoints from one origin. The official MongoDB driver stores one document per asset in the items collection.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | /api/items | List assets sorted by tag |
+| POST | /api/items | Register name, tag and category |
+| POST | /api/items/:tag/checkout | Assign borrower and due (YYYY-MM-DD) |
+| POST | /api/items/:tag/return | Clear the loan matching the supplied id |
+
+Creation returns 201. Reads and loan changes return 200. Errors have an error field. Invalid input returns 400, missing assets 404, duplicate tags or changed loans 409, oversized JSON 413 and unexpected server errors 500.
+
+## Verification
+
+- `npm test` uses Node's test runner, Supertest and a temporary real MongoDB instance. It checks malformed requests, duplicate tags, date validation, missing assets, competing checkouts and stale returns. It reads stored documents to verify writes.
+- With a fresh demo running on port 3000 and Google Chrome installed, run `npm run browser` in a second terminal. Playwright checks mobile width, registration, search, checkout, reload and return. It leaves a test camera in the demo. Restart the demo to reset it. Set CAPTURE=1 to refresh screenshots during the test.
+- `npm audit` checks the locked dependency tree.
+
+## Scope and limitations
+
+Designed for one trusted local desk. There is no authentication, loan history, removal workflow or reminder service. Use fictional data for demonstrations. The full inventory loads into memory for filtering. Other operators' changes require a refresh. Checked out includes overdue loans. Due dates use UTC calendar days and the overdue display updates on render. Refresh after midnight UTC.
+
+## AI development experience
+
+Codex assisted with implementation, debugging and test execution. The browser test initially searched before the add dialog closed. Waiting for the dialog to close made the workflow pass. Code0 usage has not yet been verified. The [review worksheet](docs/code0.md) lists outstanding activities separately from completed work.
